@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace Terryball;
 
 /// <summary>
-/// Terry's body, shared by the walking avatar and the Terry inside the ball: the engine's Human model on
+/// The walking Terry's body: the engine's Human model on
 /// its AnimGraph2 graph, dressed through the engine's <see cref="Dresser"/>.
 /// </summary>
 public static class TerryBody

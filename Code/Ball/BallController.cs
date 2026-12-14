@@ -279,8 +279,10 @@ public sealed class BallController : Component, Component.ICollisionListener
 		_terry.LocalScale = new Vector3( TerryScale );
 		_terry.Tags.Add( "occupant" ); // OccupantSilhouetteCapture renders only this tag => Terry's live silhouette for his coloured shadows
 
+		// He runs on the Human's own legacy graph, not TerryBody.GraphPath: that graph's Roll clip does not
+		// loop (`Loop: false` in human.ag), the legacy one does (movement_roll.vsubgrph).
 		var renderer = _terry.Components.GetOrCreate<SkinnedModelRenderer>();
-		TerryBody.Build( renderer );
+		renderer.Model = Model.Load( TerryBody.ModelPath );
 		_terryRenderer = renderer;
 
 		// Feet→torso-centre height: the Human's origin is at his feet, so half his height is roughly his
@@ -682,8 +684,9 @@ public sealed class BallController : Component, Component.ICollisionListener
 			}
 			_transitionT = MathF.Max( 0f, _transitionT - Time.Delta );
 
-			var parameters = _terryRenderer.Animation.Parameters;
-			parameters.TrySet( "special_movement_states", rolling ? "roll" : "none" );
+#pragma warning disable CS0618 // the legacy graph has no other way in
+			_terryRenderer.Set( "special_movement_states", rolling ? 2 : 0 ); // 2 = roll
+#pragma warning restore CS0618
 
 			// Drive playback rate directly: the move-speed cadence alone tops out at a jog (way too slow
 			// against a fast ball). His legs hold at WalkPlaybackRate over the first WalkRampStart of the
@@ -706,14 +709,17 @@ public sealed class BallController : Component, Component.ICollisionListener
 			// The graph leaves idle on wish_groundspeed, not move_*, so both are fed, as the engine's
 			// PlayerController does (MoveMode.OnUpdateAnimatorVelocity).
 			var legSpeed = RunTopSpeed * ramp01;
-			parameters.TrySet( "b_grounded", true );
-			parameters.TrySet( "move_x", legSpeed );
-			parameters.TrySet( "move_y", 0f );
-			parameters.TrySet( "move_z", 0f );
-			parameters.TrySet( "wish_groundspeed", legSpeed );
-			parameters.TrySet( "wish_x", legSpeed );
-			parameters.TrySet( "wish_y", 0f );
-			parameters.TrySet( "wish_z", 0f );
+#pragma warning disable CS0618
+			_terryRenderer.Set( "b_grounded", true );
+			_terryRenderer.Set( "move_groundspeed", legSpeed );
+			_terryRenderer.Set( "move_x", legSpeed );
+			_terryRenderer.Set( "move_y", 0f );
+			_terryRenderer.Set( "move_z", 0f );
+			_terryRenderer.Set( "wish_groundspeed", legSpeed );
+			_terryRenderer.Set( "wish_x", legSpeed );
+			_terryRenderer.Set( "wish_y", 0f );
+			_terryRenderer.Set( "wish_z", 0f );
+#pragma warning restore CS0618
 		}
 	}
 
