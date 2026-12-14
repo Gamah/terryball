@@ -416,7 +416,7 @@
           "__type": "Sandbox.SkinnedModelRenderer",
           "__guid": "b0000002-0002-4000-8000-000000000002",
           "__enabled": true,
-          "Model": "models/citizen/citizen.vmdl"
+          "Model": "models/citizen_human/human.vmdl"
         }
       ]
     },

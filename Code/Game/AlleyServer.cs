@@ -47,7 +47,7 @@ public sealed class AlleyServer : Component, Component.INetworkListener
 				av.GameObject.Destroy();
 	}
 
-	/// <summary>Build one player's walking-Terry avatar (a PlayerController Citizen) at a spawn spot and
+	/// <summary>Build one player's walking-Terry avatar (a PlayerController on the Human model) at a spawn spot and
 	/// hand network ownership to them. Host only — the spawn replicates to every client.</summary>
 	private void SpawnAvatar( Connection channel )
 	{
@@ -68,10 +68,10 @@ public sealed class AlleyServer : Component, Component.INetworkListener
 
 		var player = go.Components.Create<PlayerController>();
 
-		// Citizen body the PlayerController animates (mirrors its own CreateBodyRenderer()).
+		// The body the PlayerController animates (mirrors its own CreateBodyRenderer()).
 		var body = new GameObject( true, "Body" ) { Parent = go };
 		var renderer = body.Components.Create<SkinnedModelRenderer>();
-		renderer.Model = Model.Load( "models/citizen/citizen.vmdl" );
+		TerryBody.Build( renderer );
 		player.Renderer = renderer;
 
 		var avatar = go.Components.Create<TerryAvatar>();
@@ -82,7 +82,7 @@ public sealed class AlleyServer : Component, Component.INetworkListener
 		// The engine's default 15,000u Distance is too big for the lane scale, and its default Falloff curve
 		// is front-loaded (~4% volume by 20% of range) [SOURCE]. A linear falloff over a shorter Distance
 		// carries a normal speaking voice across a lane / settee group and fades it over the neighbouring
-		// lanes, plus a touch of extra Volume for headroom. Renderer drives lip-sync on the Citizen.
+		// lanes, plus a touch of extra Volume for headroom. Renderer drives lip-sync on the body.
 		var voice = go.Components.Create<TerryVoice>();
 		voice.WorldspacePlayback = true;             // 3D / proximity playback at the avatar's position
 		voice.Renderer = renderer;                   // lip-sync visemes on the walking body

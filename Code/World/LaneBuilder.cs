@@ -120,12 +120,12 @@ public sealed class LaneBuilder : Component
 
 	// ---- Settee: the bowlers' seating area on the floor behind the lane, at the foot of the ramp.
 	// (Real-alley term: the "settee".) A defined carpeted riser with bench seats, plus the overhead
-	// scoring monitor on posts. Walking-Citizen bowlers (Terry) stand and sit here, so THEY are the
-	// ruler — everything is sized in real inches at CITIZEN scale (~1 u/in, derived from the Citizen's
+	// scoring monitor on posts. The walking bowlers (Terry, on the Human model) stand and sit here, so THEY
+	// are the ruler — everything is sized in real inches at PERSON scale (1 u/in, derived from the Human's
 	// height below), NOT the lane's much larger units-per-inch. (The lane treats the 200u ball as 8.5",
 	// so the lane is ~23× a person.)
-	[Property, Group( "Settee" )] public float BowlerHeightUnits { get; set; } = 72f;    // the s&box Citizen is ≈ 72u tall
-	[Property, Group( "Settee" )] public float BowlerHeightInches { get; set; } = 72f;   // treat Terry as a 6 ft human → ~1 u/in
+	[Property, Group( "Settee" )] public float BowlerHeightUnits { get; set; } = 69f;    // the Human: 175 cm at its 0.3937 import scale
+	[Property, Group( "Settee" )] public float BowlerHeightInches { get; set; } = 69f;   // that import scale is inches per cm → 1 u/in
 	[Property, Group( "Settee" )] public float SetteeDepthInches { get; set; } = 275f;   // how far back the seating zone runs (drives the backstop deck depth too)
 	[Property, Group( "Settee" )] public float SetteeWidthInches { get; set; } = 360f;   // min total width; grows to seat the boards
 	[Property, Group( "Settee" )] public float SetteeRiserInches { get; set; } = 4f;     // low step up onto the carpeted zone
@@ -137,7 +137,7 @@ public sealed class LaneBuilder : Component
 	[Property, Group( "Settee" )] public Color BenchCushionColor { get; set; } = new Color( 0.55f, 0.13f, 0.16f, 1f );
 
 	// ---- Monitor: the overhead score + camera screens above the settee. WorldPanels in physical
-	// bezels on posts, facing back at the seats (toward -x). Citizen-scale too (real inches), so they
+	// bezels on posts, facing back at the seats (toward -x). Person-scale too (real inches), so they
 	// read at head height for the people on the settee instead of dominating the back wall.
 	[Property, Group( "Monitor" )] public float MonitorWidthInches { get; set; } = 240f;        // per-board width; height follows 16:9
 	[Property, Group( "Monitor" )] public float MonitorCenterHeightInches { get; set; } = 120f; // board centre above the settee floor (clears the taller boards)
@@ -483,7 +483,7 @@ public sealed class LaneBuilder : Component
 		var pitFloorTopZ = MathF.Max( H - pitD, u * 0.25f );
 		var pitBottomZ = pitFloorTopZ - pitThk; // pit floor slab + backboard both reach down to here
 
-		// Citizen units-per-inch — the settee + the deck that hosts it are sized to the walking bowlers,
+		// Person-scale units-per-inch — the settee + the deck that hosts it are sized to the walking bowlers,
 		// not the giant ball. Computed here because the backboard deck depth is the settee's footprint.
 		var cu = BowlerHeightInches > 0.01f ? BowlerHeightUnits / BowlerHeightInches : 1f;
 
@@ -613,7 +613,7 @@ public sealed class LaneBuilder : Component
 	/// <summary>
 	/// The bowlers' settee: the seating area BEHIND the pins, sitting on top of the backboard deck. Lays
 	/// down a carpeted riser, two bench seats, the walk-up control podium and the overhead scoring +
-	/// camera monitors on posts. Sized to the walking-Citizen bowlers: real inches × the citizen
+	/// camera monitors on posts. Sized to the walking bowlers: real inches × the person-scale
 	/// units-per-inch <paramref name="cu"/> (≈1), so it reads at human scale next to Terry rather than
 	/// ballooning to match the giant ball.
 	/// <paramref name="frontX"/> is the deck's lane-facing edge; the settee extends AWAY from the lane in
@@ -692,7 +692,7 @@ public sealed class LaneBuilder : Component
 	/// <summary>A bench running along X at a ±Y edge of the settee, facing INWARD. <paramref name="inwardY"/>
 	/// is +1 when the settee centre is at +Y of the bench (the left bench) and -1 for the right bench; the
 	/// backrest sits on the outer edge. Visual-only (no colliders) — it's furniture. <paramref name="cu"/>
-	/// is the citizen units-per-inch the settee is sized in.</summary>
+	/// is the person-scale units-per-inch the settee is sized in.</summary>
 	private void MakeSideBench( string name, float centerX, float centerY, float inwardY, float lengthX, float floorZ, float seatH, float seatD, float backH, float cu )
 	{
 		var cushionThk = 3f * cu;
@@ -890,8 +890,8 @@ public sealed class LaneBuilder : Component
 	}
 
 	/// <summary>Build one bezelled WorldPanel screen on support posts at the settee, facing the seats, and
-	/// return its GameObject so the caller can mount the razor panel it should display. Citizen-scale
-	/// (<paramref name="cu"/> = citizen units-per-inch); the board is <paramref name="boardW"/> wide.
+	/// return its GameObject so the caller can mount the razor panel it should display. Person-scale
+	/// (<paramref name="cu"/> = person-scale units-per-inch); the board is <paramref name="boardW"/> wide.
 	/// <paramref name="away"/> is the settee's away-from-lane direction (±1): the panel sits at the lane
 	/// edge facing the seats (+away), with its bezel/posts behind it on the lane side.</summary>
 	private GameObject BuildPanelScreen( string name, float cu, float frontX, float away, float centerY, float centerZ, float boardW, Vector2 panelPx )

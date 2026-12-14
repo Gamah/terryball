@@ -11,7 +11,7 @@ All built geometry is `NotSaved` and client-local: every client builds an identi
   BallDiameterInches` (200 u / 8.5" ≈ 23.5 u/in with the scene's `Radius` 100). Exposed as
   `UnitsPerInch`.
 - Person scale: the settee, podiums, monitors and concourse use `cu = BowlerHeightUnits /
-  BowlerHeightInches` (1 u/in, the Citizen as a 6 ft person). The lane is ~23× a person.
+  BowlerHeightInches` (1 u/in: the Human is 175 cm imported at 0.3937 in/cm, ≈ 69 u). The lane is ~23× a person.
 - Pin gravity: `Rigidbody.GravityScale = 386·u / |world g| × PinGravityScale`, i.e. a real 1 g at lane
   scale. Pins only; world gravity is untouched.
 

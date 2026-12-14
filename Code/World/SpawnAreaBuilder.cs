@@ -79,7 +79,7 @@ public sealed class SpawnAreaBuilder : Component
 
 	private void Build( List<LaneBuilder> lanes )
 	{
-		// Citizen units-per-inch — the concourse furniture is sized to the walking players, not the giant
+		// Person-scale units-per-inch — the concourse furniture is sized to the walking players, not the giant
 		// ball (matches LaneBuilder's settee/podium scale so the podiums read the same up here).
 		const float cu = 1f;
 

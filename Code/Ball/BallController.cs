@@ -1,5 +1,4 @@
 using Sandbox;
-using Sandbox.Citizen;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +10,7 @@ namespace Terryball;
 /// <summary>
 /// The hamster-ball mechanic.
 ///
-/// A large glass ball (Rigidbody + SphereCollider) with Terry (the Citizen) riding inside.
+/// A large glass ball (Rigidbody + SphereCollider) with Terry (the Human) riding inside.
 ///
 /// Control: WASD is camera-relative and names a target travel direction. Each tick we steer
 /// the ball's horizontal velocity toward wishDir * <see cref="MaxSpeed"/> with a proportional
@@ -53,10 +52,10 @@ public sealed class BallController : Component, Component.ICollisionListener
 	[Property, Group( "Occupant" )] public float TerryScale { get; set; } = 1.5f;
 
 	/// <summary>Ball speed — in the SAME bowling-scale mph the HUD shows — at or above which Terry switches
-	/// from running into the Citizen's continuous Roll animation. His legs ramp up walk→run over 0..this,
+	/// from running into the Human graph's continuous roll. His legs ramp up walk→run over 0..this,
 	/// maxing out just as he tucks into the roll. Kept in mph so it tracks the gauge regardless of Radius.</summary>
 	[Property, Group( "Occupant" )] public float RollAtMph { get; set; } = 11.5f;
-	/// <summary>Top leg speed (u/s) Terry's run ramps to right before he rolls. The Citizen is ~1 unit/inch,
+	/// <summary>Top leg speed (u/s) Terry's run ramps to right before he rolls. The Human is 1 unit/inch,
 	/// so ≈167 u/s reads as a ~9.5 mph run; below it the Auto move-style eases him from a walk into a run.</summary>
 	[Property, Group( "Occupant" )] public float RunTopSpeed { get; set; } = 167f;
 	/// <summary>Animgraph playback multiplier while Terry is rolling. The Roll clip plays at a fixed baked
@@ -72,7 +71,7 @@ public sealed class BallController : Component, Component.ICollisionListener
 	[Property, Group( "Occupant" )] public float WalkRampStart { get; set; } = 0.3f;
 	/// <summary>Seconds to crossfade the run↔roll change. We ease a blend over this window (flipping the
 	/// special-move state at its mid-point and crossfading the playback rate) so the switch isn't a hard
-	/// snap. The Citizen animgraph crossfades the actual pose on its own baked timing.</summary>
+	/// snap. The animgraph crossfades the actual pose on its own baked timing.</summary>
 	[Property, Group( "Occupant" )] public float TransitionTime { get; set; } = 0.5f;
 	/// <summary>Playback rate to dip to through the middle of the run↔roll swap. PlaybackRate also scales the
 	/// animgraph's own pose crossfade, so easing to ~1× across the swap lets that crossfade play at its real
@@ -166,7 +165,6 @@ public sealed class BallController : Component, Component.ICollisionListener
 	private SphereCollider _col;
 	private GameObject _terry;
 	private SkinnedModelRenderer _terryRenderer;
-	private CitizenAnimationHelper _anim;
 
 	// In-ball Terry is dressed in the ACTIVE bowler's avatar so everyone sees who's up riding inside.
 	// Re-dressed (on every client) whenever the spotlight moves to a different bowler.
@@ -268,7 +266,7 @@ public sealed class BallController : Component, Component.ICollisionListener
 		var shellBounds = shell.Model.Bounds.Size.x; // dev sphere ≈ 64 across (r 32)
 		visual.LocalScale = new Vector3( (Radius * 2f) / shellBounds );
 
-		// Terry: a Citizen riding the inside. His world transform is driven every frame, so
+		// Terry: the Human riding the inside. His world transform is driven every frame, so
 		// the ball's spin never carries him. Also LOCAL
 		// (NetworkMode.Never): each client builds + dresses its own in-ball Terry (DressForBowler runs
 		// per client), so replicating this child would just duplicate/conflict with that local one.
@@ -282,16 +280,12 @@ public sealed class BallController : Component, Component.ICollisionListener
 		_terry.Tags.Add( "occupant" ); // OccupantSilhouetteCapture renders only this tag => Terry's live silhouette for his coloured shadows
 
 		var renderer = _terry.Components.GetOrCreate<SkinnedModelRenderer>();
-		renderer.Model = Model.Load( "models/citizen/citizen.vmdl" );
+		TerryBody.Build( renderer );
 		_terryRenderer = renderer;
 
-		// Feet→torso-centre height: the Citizen's origin is at his feet, so half his height is roughly his
+		// Feet→torso-centre height: the Human's origin is at his feet, so half his height is roughly his
 		// middle. We hang him so this point sits on the ball centre and tumble him about it.
 		_bodyCentreUp = (renderer.Model?.Bounds.Size.z ?? 64f) * 0.5f * TerryScale;
-
-		_anim = _terry.Components.GetOrCreate<CitizenAnimationHelper>();
-		_anim.Target = renderer;
-		_anim.IsGrounded = true;
 
 		PlaceTerry();
 	}
@@ -345,7 +339,7 @@ public sealed class BallController : Component, Component.ICollisionListener
 	/// <summary>Dress the in-ball Terry in the bowler <paramref name="id"/>'s full avatar (community-market
 	/// cosmetics included). Empty id (nobody up) leaves the previous outfit on — the ball is parked then
 	/// anyway. Our own turn reads the complete local avatar; a remote bowler is read from their connection
-	/// (their owned items). ApplyAsync downloads any missing workshop/inventory items first.</summary>
+	/// (their owned items).</summary>
 	private async Task DressForBowler( Guid id )
 	{
 		if ( !_terryRenderer.IsValid() || id == Guid.Empty ) return;
@@ -369,7 +363,7 @@ public sealed class BallController : Component, Component.ICollisionListener
 			}
 			if ( clothing is null ) return;
 
-			await clothing.ApplyAsync( _terryRenderer, _dressCts.Token );
+			await TerryBody.DressAsync( _terryRenderer, clothing, _dressCts.Token );
 		}
 		catch ( OperationCanceledException ) { }
 		catch ( Exception e )
@@ -666,9 +660,9 @@ public sealed class BallController : Component, Component.ICollisionListener
 		PlaceTerry();
 
 		// Drive Terry's locomotion from the BALL's speed (he's centred, so he barely moves himself). He
-		// eases from a walk up to a run as the ball speeds up, then tucks into the Citizen's continuous Roll
+		// eases from a walk up to a run as the ball speeds up, then tucks into the graph's continuous roll
 		// animation once it's really moving. ramp01 maps 0..rollSpeed → walk..run; past that he rolls.
-		if ( _anim.IsValid() )
+		if ( _terryRenderer.IsValid() )
 		{
 			var speed = _body.IsValid() ? _body.Velocity.WithZ( 0f ).Length : 0f;
 			// Roll threshold expressed in the HUD's bowling-scale mph, so "11.5 mph and up" means what the
@@ -688,32 +682,31 @@ public sealed class BallController : Component, Component.ICollisionListener
 			}
 			_transitionT = MathF.Max( 0f, _transitionT - Time.Delta );
 
-			_anim.SpecialMove = rolling
-				? CitizenAnimationHelper.SpecialMoveStyle.Roll
-				: CitizenAnimationHelper.SpecialMoveStyle.None;
+			var parameters = _terryRenderer.Animation.Parameters;
+			parameters.TrySet( "special_movement_states", rolling ? "roll" : "none" );
 
 			// Drive playback rate directly: the move-speed cadence alone tops out at a jog (way too slow
 			// against a fast ball). His legs hold at WalkPlaybackRate over the first WalkRampStart of the
 			// run-up, then ramp WalkPlaybackRate→RunPlaybackRate the rest of the way; the settled roll plays
 			// at RollPlaybackRate.
-			if ( _terryRenderer.IsValid() )
-			{
-				var walkT = ((ramp01 - WalkRampStart) / MathF.Max( 1f - WalkRampStart, 0.0001f )).Clamp( 0f, 1f );
-				var runRate = MathX.Lerp( WalkPlaybackRate, RunPlaybackRate, walkT );
-				var settledRate = rolling ? RollPlaybackRate : runRate;
+			var walkT = ((ramp01 - WalkRampStart) / MathF.Max( 1f - WalkRampStart, 0.0001f )).Clamp( 0f, 1f );
+			var runRate = MathX.Lerp( WalkPlaybackRate, RunPlaybackRate, walkT );
+			var settledRate = rolling ? RollPlaybackRate : runRate;
 
-				// PlaybackRate scales the animgraph's OWN pose crossfade too (animNative.Update advances
-				// transitions by delta×rate), so the fast cadence rate would snap the swap. inWindow is 1 at
-				// the start of the transition — when the crossfade fires — and eases to 0 as the window
-				// closes, so we hold the rate down at TransitionPlaybackRate (≈1×) while the pose crossfades,
-				// then ramp back up to the fast settled cadence. Slow window lasts exactly TransitionTime.
-				var inWindow = TransitionTime > 0f ? (_transitionT / TransitionTime).Clamp( 0f, 1f ) : 0f;
-				_terryRenderer.PlaybackRate = MathX.Lerp( settledRate, TransitionPlaybackRate, inWindow );
-			}
+			// PlaybackRate scales the animgraph's OWN pose crossfade too (animNative.Update advances
+			// transitions by delta×rate), so the fast cadence rate would snap the swap. inWindow is 1 at
+			// the start of the transition — when the crossfade fires — and eases to 0 as the window
+			// closes, so we hold the rate down at TransitionPlaybackRate (≈1×) while the pose crossfades,
+			// then ramp back up to the fast settled cadence. Slow window lasts exactly TransitionTime.
+			var inWindow = TransitionTime > 0f ? (_transitionT / TransitionTime).Clamp( 0f, 1f ) : 0f;
+			_terryRenderer.PlaybackRate = MathX.Lerp( settledRate, TransitionPlaybackRate, inWindow );
 
-			// Feed his legs a ramped speed (Auto move-style picks walk vs run from it), facing travel so the
-			// run/roll go the way the ball's rolling. Capped at RunTopSpeed (~9.5 mph) right as the roll takes over.
-			_anim.WithVelocity( _faceDir * (RunTopSpeed * ramp01) );
+			// Feed his legs a ramped speed (the default move style picks walk vs run from it). He faces travel
+			// (PlaceTerry), so it is all forward. Capped at RunTopSpeed (~9.5 mph) right as the roll takes over.
+			parameters.TrySet( "b_grounded", true );
+			parameters.TrySet( "move_x", RunTopSpeed * ramp01 );
+			parameters.TrySet( "move_y", 0f );
+			parameters.TrySet( "move_z", 0f );
 		}
 	}
 
@@ -729,7 +722,7 @@ public sealed class BallController : Component, Component.ICollisionListener
 		if ( !_terry.IsValid() ) return;
 
 		// Always face the direction the ball is actually rolling ("if he can" — keep the last heading while
-		// it's nearly stationary so he doesn't spin in place). The Citizen's Roll animation rolls forward
+		// it's nearly stationary so he doesn't spin in place). The roll animation rolls forward
 		// along this facing, so facing travel keeps the roll going the right way.
 		var travel = (_body.IsValid() ? _body.Velocity : Vector3.Zero).WithZ( 0f );
 		if ( travel.Length > 5f )

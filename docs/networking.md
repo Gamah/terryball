@@ -20,7 +20,7 @@ logic gates on it, never on `Networking.IsHost`.
 Exactly one, on the scene root. `INetworkListener` callbacks fire on every component implementing
 it, so avatar spawning must not live on a per-lane component. `OnStart` creates a lobby when no
 session exists, making a solo player the host. `OnActive` (host) builds the joiner's walking Terry
-— `PlayerController`, a `Body` child with the citizen renderer, `TerryAvatar`, `TerryVoice` — and
+— `PlayerController`, a `Body` child with the Human renderer (`TerryBody`), `TerryAvatar`, `TerryVoice` — and
 `NetworkSpawn`s it owned by that connection. `OnDisconnected` destroys that connection's avatars.
 
 ### Claiming a lane

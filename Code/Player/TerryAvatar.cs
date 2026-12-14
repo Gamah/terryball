@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Terryball;
 
 /// <summary>
-/// Rides each player's networked walking-Terry object (a <see cref="PlayerController"/> Citizen).
+/// Rides each player's networked walking-Terry object (a <see cref="PlayerController"/> on the Human model).
 /// Carries their display name and lane state, AND is the networked conduit for the active bowler's
 /// throw (it's owned by that client, so its calls to the director originate there):
 ///   <see cref="DisplayName"/> — Steam name, host-set on spawn.
@@ -140,7 +140,7 @@ public sealed class TerryAvatar : Component
 
 	/// <summary>Height (world units) of this walking avatar's pelvis bone above its foot origin. The crane
 	/// uses it to drop the ball low enough to centre the pelvis (matching the in-ball framing), instead of
-	/// resting the ball's bottom at the feet. Falls back to ~half a Citizen if the bone isn't resolvable.</summary>
+	/// resting the ball's bottom at the feet. Falls back to ~half a Human if the bone isn't resolvable.</summary>
 	public float PelvisHeight =>
 		_renderer.IsValid() && _renderer.TryGetBoneTransformLocal( "pelvis", out var p )
 			? p.Position.z * _renderer.WorldScale.z
@@ -215,6 +215,8 @@ public sealed class TerryAvatar : Component
 		_player = Components.Get<PlayerController>();
 		_renderer = _player.IsValid() ? _player.Renderer : null;
 		_body = _renderer.IsValid() ? _renderer.GameObject : null;
+		if ( _renderer.IsValid() )
+			TerryBody.UseGraph( _renderer );
 
 		// The saved ball design is NOT published here. This avatar is host-spawned with the DEFAULT design,
 		// and a [Sync] write in OnStart becomes the sync baseline rather than a sent change [SOURCE], so no
@@ -225,13 +227,10 @@ public sealed class TerryAvatar : Component
 	}
 
 	/// <summary>
-	/// Dress this walking Terry in its owner's full Steam avatar — including workshop / Steam-inventory
-	/// (community-market) cosmetics. Clothing objects aren't networked, so EVERY client dresses EVERY
-	/// avatar locally: our own from <see cref="ClothingContainer.CreateFromLocalUser"/> (the complete
-	/// local avatar), everyone else's from <see cref="ClothingContainer.CreateFromConnection"/> (their
-	/// avatar user-data, filtered to items they actually own). <c>ApplyAsync</c> — not the synchronous
-	/// <c>Apply</c> — first downloads any missing workshop/inventory items, matching the engine's own
-	/// Dresser; sync Apply silently drops anything not already on disk.
+	/// Dress this walking Terry in its owner's Steam avatar, Workshop and inventory cosmetics included.
+	/// Clothing isn't networked, so every client dresses every avatar locally: our own from
+	/// <see cref="ClothingContainer.CreateFromLocalUser"/>, everyone else's from
+	/// <see cref="ClothingContainer.CreateFromConnection"/> (their avatar user data, filtered to items they own).
 	/// </summary>
 	private async Task DressAvatar()
 	{
@@ -246,7 +245,7 @@ public sealed class TerryAvatar : Component
 		_dressCts = new CancellationTokenSource();
 		try
 		{
-			await clothing.ApplyAsync( _renderer, _dressCts.Token );
+			await TerryBody.DressAsync( _renderer, clothing, _dressCts.Token );
 		}
 		catch ( OperationCanceledException ) { }
 		catch ( Exception e )
