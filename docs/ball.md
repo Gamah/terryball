@@ -63,7 +63,7 @@ Terry is visual only: no collision with the ball, no effect on its motion.
 - The Human model on its AnimGraph2 graph (`TerryBody`, shared with the walking avatar), scaled by
   `TerryScale`. Parameters go through `SkinnedModelRenderer.Animation.Parameters`.
 - Dressed in the active bowler's avatar through the engine's `Dresser` (local user or their connection).
-- Animation from ball speed: walk→run ramp up to `RollAtMph` (`move_x`), then the graph's `roll`
+- Animation from ball speed: walk→run ramp up to `RollAtMph` (`move_x` and `wish_groundspeed`, which gates leaving idle), then the graph's `roll`
   special movement state.
   `PlaybackRate` also scales the animgraph's own pose crossfade, so the rate dips to
   `TransitionPlaybackRate` for `TransitionTime` around each run↔roll swap.

@@ -703,10 +703,17 @@ public sealed class BallController : Component, Component.ICollisionListener
 
 			// Feed his legs a ramped speed (the default move style picks walk vs run from it). He faces travel
 			// (PlaceTerry), so it is all forward. Capped at RunTopSpeed (~9.5 mph) right as the roll takes over.
+			// The graph leaves idle on wish_groundspeed, not move_*, so both are fed, as the engine's
+			// PlayerController does (MoveMode.OnUpdateAnimatorVelocity).
+			var legSpeed = RunTopSpeed * ramp01;
 			parameters.TrySet( "b_grounded", true );
-			parameters.TrySet( "move_x", RunTopSpeed * ramp01 );
+			parameters.TrySet( "move_x", legSpeed );
 			parameters.TrySet( "move_y", 0f );
 			parameters.TrySet( "move_z", 0f );
+			parameters.TrySet( "wish_groundspeed", legSpeed );
+			parameters.TrySet( "wish_x", legSpeed );
+			parameters.TrySet( "wish_y", 0f );
+			parameters.TrySet( "wish_z", 0f );
 		}
 	}
 
