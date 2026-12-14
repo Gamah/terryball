@@ -1,0 +1,54 @@
+<!-- Type-checks the editor assembly outside the editor, against the game assembly the game check
+     builds and the engine's tool assemblies: the same references the editor's generated
+     terryball.editor.csproj beside it lists, less the editor's own addon projects, which nothing here
+     uses. Never opened in the editor. Run it through ./check.sh editor. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>package.gamah.terryball.editor</AssemblyName>
+    <LangVersion>14</LangVersion>
+    <NoWarn>1701;1702;1591</NoWarn>
+    <DefineConstants>SANDBOX;DEBUG;TRACE</DefineConstants>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Sandbox</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../build/check-editor/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../build/check-editor/obj/</BaseIntermediateOutputPath>
+    <SboxManaged Condition="'$(SboxManaged)' == ''">$(MSBuildThisFileDirectory)../../sbox-public/game/bin/managed</SboxManaged>
+    <GameDll Condition="'$(GameDll)' == ''">$(MSBuildThisFileDirectory)../build/check/bin/Debug/net11.0/package.gamah.terryball.dll</GameDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Sandbox.Internal.GlobalToolsNamespace" Static="true" />
+    <Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Analyzer Include="$(SboxManaged)/Sandbox.CodeUpgrader.dll" />
+    <Analyzer Include="$(SboxManaged)/Sandbox.Generator.dll" />
+    <Reference Include="$(GameDll)" />
+    <Reference Include="$(SboxManaged)/Sandbox.System.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Engine.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Filesystem.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Reflection.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Mounting.dll" />
+    <Reference Include="$(SboxManaged)/Microsoft.AspNetCore.Components.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.AppSystem.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Tools.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Compiling.dll" />
+    <Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.CSharp.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Bind.dll" />
+    <Reference Include="$(SboxManaged)/Facepunch.ActionGraphs.dll" />
+    <Reference Include="$(SboxManaged)/SkiaSharp.dll" />
+  </ItemGroup>
+
+</Project>

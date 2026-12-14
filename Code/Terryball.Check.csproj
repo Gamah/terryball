@@ -1,0 +1,67 @@
+<!-- Type-checks the game assembly outside the editor, with the references, analyzers, global usings
+     and language level the editor's generated csproj uses (sbox-public
+     engine/Sandbox.SolutionGenerator/Templates/Project.cs + ProjectInfo.cs). It produces no package
+     and is never opened in the editor, which writes and owns terryball.csproj beside it.
+
+     Razor comes in pre-transpiled from scripts/razorgen, which calls the engine's own Razor: the
+     Razor SDK's parser rejects shapes s&box accepts. ./check.sh check runs it first.
+
+     Needs the managed engine built from a public sbox-public checkout (./check.sh engine), which fills
+     game/bin/managed. Point SboxManaged at it. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- The engine compiles a game as package.<org>.<ident>, and its access control refuses an
+         assembly named anything else, so the whitelist pass needs this name. -->
+    <AssemblyName>package.gamah.terryball</AssemblyName>
+    <LangVersion>14</LangVersion>
+    <NoWarn>1701;1702;1591</NoWarn>
+    <DefineConstants>SANDBOX;DEBUG;TRACE</DefineConstants>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Terryball</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- The engine generates a game's assembly attributes itself; the SDK's own set is not on the
+         API whitelist, so emitting it would show up as violations the editor never sees. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../build/check/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../build/check/obj/</BaseIntermediateOutputPath>
+    <SboxManaged Condition="'$(SboxManaged)' == ''">$(MSBuildThisFileDirectory)../../sbox-public/game/bin/managed</SboxManaged>
+    <RazorOut Condition="'$(RazorOut)' == ''">$(MSBuildThisFileDirectory)../build/check</RazorOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" />
+    <Using Include="Microsoft.AspNetCore.Components" />
+    <Using Include="Microsoft.AspNetCore.Components.Rendering" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" />
+    <Compile Include="$(RazorOut)/razor/*.cs" LinkBase="Razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Analyzer Include="$(SboxManaged)/Sandbox.CodeUpgrader.dll" />
+    <Analyzer Include="$(SboxManaged)/Sandbox.Generator.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.System.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Engine.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Filesystem.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Reflection.dll" />
+    <Reference Include="$(SboxManaged)/Sandbox.Mounting.dll" />
+    <Reference Include="$(SboxManaged)/Microsoft.AspNetCore.Components.dll" />
+  </ItemGroup>
+
+  <!-- What the whitelist pass compiles: the same sources, global usings included, and references. -->
+  <Target Name="WriteCheckInputs" AfterTargets="CoreCompile">
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)whitelist.sources" Lines="@(Compile->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)whitelist.refs" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="CheckSboxManaged" BeforeTargets="ResolveAssemblyReferences"
+          Condition="!Exists('$(SboxManaged)/Sandbox.Engine.dll')">
+    <Error Text="No managed engine at $(SboxManaged). Build one in a public sbox-public checkout (./check.sh engine), or pass -p:SboxManaged=&lt;path to game/bin/managed&gt;." />
+  </Target>
+
+</Project>

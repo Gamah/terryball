@@ -8,12 +8,12 @@ call performed TWICE in a row ("take 0" and "take 1" — used for playback varie
 in the script order below.
 
 Pipeline:
-  reslice.py   -> dry/   re-cuts the 50 clips from ~/vo.m4a. Splits only on the
+  scripts/announcer/reslice.py    -> dry/   re-cuts the 50 clips from ~/vo.m4a. Splits only on the
                   gaps BETWEEN calls (within-phrase gaps like "open frame" stay
                   together) and keeps head/tail padding so word endings aren't
                   clipped. Each clip: mono, highpass 85Hz + loudnorm (-16 LUFS,
                   -1.5 dBTP).
-  process_fx.py -> fx/   adds the in-game "announcer over a PA in a big room"
+  scripts/announcer/process_fx.py -> fx/   adds the in-game "announcer over a PA in a big room"
                   effect (bright present voice over a dark, fast convolution-reverb
                   tail). fx/ is the set the GAME plays (AnnouncerAudio).
 

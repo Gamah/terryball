@@ -52,11 +52,11 @@ and the files in `dry/` and `fx/` name the same 25 calls.
 
 Both scripts need `ffmpeg` and `ffprobe` on PATH and run from any directory.
 
-1. `python3 Assets/sounds/announcer/reslice.py [out_dir]` cuts `~/vo.m4a` (the source take, not in
+1. `python3 scripts/announcer/reslice.py [out_dir]` cuts `~/vo.m4a` (the source take, not in
    the repo; every call spoken twice in `CALLS` order) into `dry/<call>_<take>.wav`: mono, highpass,
    loudnorm. It exits listing the segments if silence detection does not find exactly 50; tune
    `NOISE`/`SILD`.
-2. `python3 Assets/sounds/announcer/process_fx.py` rebuilds `announcer_reverb_ir.wav` and writes
+2. `python3 scripts/announcer/process_fx.py` rebuilds `announcer_reverb_ir.wav` and writes
    `fx/` from `dry/`: voice EQ and compression over a convolution tail, stereo 48 kHz. `fx/` is
    what the game plays.
 
@@ -64,15 +64,19 @@ Both scripts need `ffmpeg` and `ffprobe` on PATH and run from any directory.
 
 ## Music
 
-The soundtrack is `Libraries/gamah.skafinity`, vendored source of the skafinity library
-(github.com/gamah/skafinity, `sbox-library/Skafinity/`). Update it by syncing from upstream;
-never edit the vendored copy. Its `Code/Engine/**` and public types are the contract.
+The soundtrack is skafinity (github.com/gamah/skafinity), vendored verbatim from its `sbox/` tree:
+`sbox/Code/Skafinity/` to `Code/Skafinity/`, compiled with the game, and
+`sbox/Assets/skafinity.config.json` (its house mix, read at runtime) to `Assets/`. The commit it was
+taken from is `scripts/skafinity/UPSTREAM`. Never edit the copy: `Editor/SkafinitySync.cs` replaces it
+with skafinity's master when the editor opens (`../skafinity`'s `origin/master` if that checkout
+exists, else GitHub), and `./check.sh skafinity` does the same here (`--check` only reports whether
+it is behind). Its `Engine/**` and public types are the contract.
 
 `LocalHud` creates a `SkafinityPlayer` on the `Music` mixer and a `SkafinityMusicPanel` created
 disabled. The engine scales only a mixer named `Music` by the music-volume preference, and skips
-that scaling in the editor [SOURCE]. `MusicScreen` drives both: N enables and opens the panel and
-frees the cursor, closing disables it (a disabled panel shows no ♪ button to capture the
-pointer); M toggles `SkafinityPlayer.Enabled`, which is the mute. `MusicScreen.IsOpen` and `Muted`
+that scaling in the editor [SOURCE]. `MusicScreen` drives both: N enables the panel, sets its
+`IsOpen` and frees the cursor, closing clears `IsOpen` and disables it; M toggles
+`SkafinityPlayer.Enabled`, which is the mute. `MusicScreen.IsOpen` and `Muted`
 feed `BallCamera` and `HudHints`.
 
 The board is themed by assigning `SkafinityTheme.Accent` from `WorldPrefs.ThemeColor` whenever the

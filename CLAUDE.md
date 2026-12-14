@@ -4,7 +4,8 @@ An s&box bowling alley: Terry rides inside a glass ball down procedurally built 
 share the alley over s&box networking, taking turns on each lane's roster.
 
 General s&box engine lore (the API whitelist, panel layout, scene and networking rules, project
-setup, vendoring) lives in `~/.claude/sbox.md` and is not repeated here.
+setup) lives in `~/.claude/sbox.md` and is not repeated here. It is shared by every s&box repo on
+this host, so ask before writing to it.
 
 ---
 
@@ -16,7 +17,8 @@ costs more than a missing one, so:
 - **When prose and code disagree, the code wins.** Fix or delete the prose in the same change
   that notices it. Never reason from prose you have not checked against the code it describes.
 - **Canonical contracts outrank everything else**, this file included:
-  - **skafinity's `Code/Engine/**`** for the music (the vendored `gamah.skafinity` library).
+  - **skafinity's `sbox/Code/Skafinity/`** for the music, vendored verbatim in `Code/Skafinity/`
+    (`docs/audio.md`). A change to it belongs upstream.
 - **Third-party behaviour we observed rather than read in a published contract is `[SOURCE]`**:
   inferred from an implementation, a changelog, a forum answer or an experiment, and liable to
   change with any release. Re-derive it rather than trusting the sentence. A published contract
@@ -30,6 +32,10 @@ A sentence stays only if all three hold:
 2. **The code cannot say it**: the constraint a value or a shape is built around, a behaviour
    outside the repo (s&box, Steam), or an interface other code depends on.
 3. **It does not go stale on its own.**
+
+Point 1 is a question of *when*, not only of wording: a configuration or build recipe is described
+only once it has been run and checked. A doc written from a plan asserts things nobody has observed,
+and reads afterwards exactly like one written from a result.
 
 That rules out:
 
@@ -63,12 +69,22 @@ fact.
 | `docs/alley.md` | The procedural build: scene roots, unit scales, lane layout, build timing, model and material assignment rules, regenerating textures. |
 | `docs/rendering.md` | Engine shadow facts, the coloured ball shadow (`ShadowBall`, `BallShadowTintPP`, the shader), sky brightness. |
 | `docs/ui.md` | The local HUD, podiums and what each opens, station signs, `WorldPrefs`, `WorldTheme`, hints, chat. |
-| `docs/audio.md` | Ball and pin audio, the reverb bus, the announcer and regenerating its clips, skafinity music, voice. |
+| `docs/audio.md` | Ball and pin audio, the reverb bus, the announcer and regenerating its clips, skafinity music and its sync, voice. |
+| `docs/checking.md` | What `./check.sh` can prove without the editor, and what only running the game answers. |
+| `PLAN.md` | The ranked table of work to start. Nothing else in the repo may cite it. |
 
 Design decisions are ours to make, and a settled one is written into the `docs/` file that owns
 it so the next session builds on it instead of re-deciding.
 
 ---
+
+## The game
+
+Ten-pin bowling. Each lane runs its own game: players join a lane, one claims it with START, and
+the roster takes turns within a shared frame. **Play** keeps a standard ten-frame card; **Practice**
+is a throw queue with drills and no card. The bowler drives Terry's ball, or throws it aimed
+(`ThrowAimer`). Pins are physics, judged down by tilt or displacement. Rules and a turn step by step
+are `docs/game.md`.
 
 ## Stack
 
@@ -76,15 +92,73 @@ it so the next session builds on it instead of re-deciding.
 |---|---|
 | Engine | s&box (Source 2) |
 | Language | C# |
-| UI | s&box Razor Panels, screen-space and `WorldPanel` |
+| UI | s&box Razor panels, screen-space and `WorldPanel`; skafinity's board is painted |
 | Networking | s&box peer networking; up to 16 players (`terryball.sbproj`) |
-| Storage | `FileSystem.Data` (persistent local JSON) |
-| Music | `gamah.skafinity`, vendored as source under `Libraries/` |
+| Storage | `FileSystem.Data` (persistent local JSON) and cookies |
+| Music | skafinity, vendored as source in `Code/Skafinity/` and compiled with the game; its house mix is `Assets/skafinity.config.json` |
+| Checks | `./check.sh` (`docs/checking.md`) |
 
 ### Engine source and docs
 
 `../sbox-docs/docs/` is the manual and `../sbox-public` the engine source: read them instead of
-recalling an API.
+recalling an API. `../sbox-public` is also where `./check.sh engine` builds the assemblies the type
+check compiles against.
+
+## Project Structure
+
+The repo root is the s&box project root.
+
+```
+terryball.sbproj
+check.sh                        # test / type-check / editor / whitelist / engine / skafinity (docs/checking.md)
+scripts/
+  gen_textures.py               # every surface texture, from seeded noise (docs/alley.md)
+  announcer/                    # reslice.py, process_fx.py: the announcer clips (docs/audio.md)
+  razorgen/                     # .razor → C# with the engine's own Razor
+  whitelist/                    # the engine's access walker over the compiled sources
+  skafinity/                    # UPSTREAM pin and sync.sh for the vendored music
+Tests/                          # dotnet test over Code/Game/Scoring.cs (engine-free)
+Code/
+  Terryball.Check.csproj        # the type check; the editor writes its own terryball.csproj beside it
+  Game/
+    AlleyServer.cs              # the one server-level authority: spawns avatars, handles leavers
+    GameDirector.cs             # a lane's game: turns, the throw lifecycle, pin judging, calls
+    Scoring.cs                  # ten-pin scoring, frame rules, the roster encoding (no engine types)
+    Lane.cs                     # the per-lane hub; Lane.Of finds siblings
+    Pin.cs
+  Ball/                         # BallController, BallCamera, ThrowAimer, designs, the tinted shadow
+  Player/                       # TerryAvatar, TerryController, voice and its prefs
+  World/                        # the procedural builders, BuildScheduler, the walk-up stations
+  UI/                           # the Razor panels, LocalHud, MusicScreen, WorldPrefs, WorldTheme
+  Audio/                        # ball, pin and announcer audio, the reverb bus
+  Skafinity/                    # vendored music engine and board (docs/audio.md)
+Editor/                         # editor-only assembly, never shipped
+  SkafinitySync.cs              # re-vendors skafinity when the editor opens
+Assets/
+  scenes/main.scene
+  materials/                    # .vmat, and generated/ from scripts/gen_textures.py
+  sounds/                       # .sound events and WAV sources; SOURCES.txt records provenance
+  shaders/
+  skafinity.config.json
+ProjectSettings/                # Input, Collision, Networking, Physics, Platform
+```
+
+Every `.razor` declares `@namespace Terryball`: the engine otherwise namespaces a component by its
+folder, which under `UI/` is the engine's own `Sandbox.UI` (`docs/checking.md`).
+
+## Project setup
+
+Follow `~/.claude/sbox.md`: the editor registers projects by path, so the committed `.sbproj` is a
+reference template. New Project creates `<location>/<title>/`, so point it at the folder *above* the
+repo with the title `terryball`. The project `Ident` stays `terryball`: changing it orphans the
+published package.
+
+## Scope
+
+- s&box networking carries everything shared: lane claims, rosters and scores, the ball, pins and
+  avatars. The HUD, music, voice prefs and world prefs are client-local (`docs/networking.md`).
+- `add-instance.sh` (dedicated-server provisioning) is local and gitignored: it carries the game
+  server token.
 
 ## History is written to be public
 

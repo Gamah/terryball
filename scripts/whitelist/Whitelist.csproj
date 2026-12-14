@@ -1,0 +1,19 @@
+<!-- Runs the engine's own code-access walker (Sandbox.Compiling) over the game's sources, which is
+     what the editor does while compiling, so the rules are the engine's rather than a re-reading of
+     them. The references are not copied: Program.cs loads them out of game/bin/managed. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>whitelist</AssemblyName>
+    <RootNamespace>Whitelist</RootNamespace>
+    <SboxManaged Condition="'$(SboxManaged)' == ''">$(MSBuildThisFileDirectory)../../../sbox-public/game/bin/managed</SboxManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(SboxManaged)/Sandbox.Compiling.dll" Private="false" />
+    <Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.dll" Private="false" />
+    <Reference Include="$(SboxManaged)/Microsoft.CodeAnalysis.CSharp.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -85,12 +85,12 @@ texture.
 
 ## Generated textures
 
-`Assets/materials/gen_textures.py` generates every surface texture from seeded noise (no photo sources,
+`scripts/gen_textures.py` generates every surface texture from seeded noise (no photo sources,
 CC0). Each material gets `<name>_color.png`, `_normal.png` (OpenGL, +Y up) and `_rough.png`, 1024²
 and seamlessly tiling, in `Assets/materials/generated/`; the `.vmat` files beside the script reference
 them. Seeds are fixed, so a rerun reproduces the same maps.
 
-    python3 Assets/materials/gen_textures.py    # needs numpy and Pillow
+    python3 scripts/gen_textures.py    # needs numpy and Pillow
 
 Wood is invariant along X (the lane length): the lane bed tiles it many times down its length, and any
 variation along X would show as a band at each repeat.

@@ -9,10 +9,17 @@ obj/
 *_d
 Assets/**/*_c
 
-# editor-generated project files (regenerated on open)
+# editor-generated project files (regenerated on open); the check and test projects are ours
 *.csproj
+!Code/Terryball.Check.csproj
+!Editor/Terryball.Editor.Check.csproj
+!Tests/Terryball.Tests.csproj
+!scripts/**/*.csproj
 *.slnx
 **/Properties/launchSettings.json
+
+# What ./check.sh produces: generated razor, the type-check's bin/obj.
+build/
 
 # IDE
 .vs/
@@ -23,3 +30,6 @@ Assets/**/*_c
 # OS
 .DS_Store
 Thumbs.db
+
+# Server provisioning, kept local: it carries the game server token.
+add-instance.sh
