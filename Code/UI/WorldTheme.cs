@@ -74,10 +74,4 @@ public static class WorldTheme
 		a.r + ( b.r - a.r ) * t,
 		a.g + ( b.g - a.g ) * t,
 		a.b + ( b.b - a.b ) * t );
-
-	// RAZOR-COMPAT: the CSS strings the remaining .razor panels bind; removed with the last of them.
-	public static int Hash => WorldPrefs.ThemeColor?.GetHashCode() ?? 0;
-	public static string AccentCss => Css( Accent );
-	public static string Css( Color c ) => $"rgba({To255( c.r )},{To255( c.g )},{To255( c.b )},{c.a})";
-	private static int To255( float v ) => (int)System.MathF.Round( System.Math.Clamp( v, 0f, 1f ) * 255f );
 }

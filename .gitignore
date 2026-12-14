@@ -18,7 +18,7 @@ Assets/**/*_c
 *.slnx
 **/Properties/launchSettings.json
 
-# What ./check.sh produces: generated razor, the type-check's bin/obj.
+# What ./check.sh produces: the type-check's bin/obj.
 build/
 
 # IDE

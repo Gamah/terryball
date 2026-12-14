@@ -11,7 +11,6 @@ can be checked here, and `./check.sh` is the whole of it.
 | `editor` | compiles the editor assembly (`Editor/`) against that and the engine's tool assemblies |
 | `whitelist` | the API whitelist, from the engine's own access walker over what `check` compiled |
 | `engine` | builds those assemblies from a public `sbox-public` checkout |
-| `razor` | the Razor transpile `check` depends on |
 | `skafinity` | re-vendors skafinity from its master; `--check` only reports whether it is behind (`docs/audio.md`) |
 | `all` | `test`, `check`, `editor`, `whitelist` |
 
@@ -49,16 +48,8 @@ references, analyzers, global usings, language level and `SANDBOX` define that `
 warnings are theirs — and a type error here is a type error in the editor. It is not the editor's
 project: the editor writes and owns `terryball.csproj` beside it.
 
-Razor comes in pre-transpiled. s&box vendors a patched `Microsoft.AspNetCore.Razor.Language` inside
-`Sandbox.Razor.dll` whose dialect is laxer than the Razor SDK's, so `scripts/razorgen/` generates the
-C# with the engine's own Razor and the check compiles that. Everything under `build/` is its output.
-
-**Every `.razor` declares `@namespace Terryball`.** Without one the engine namespaces a component by
-its folder under the project's root namespace (`Sandbox`), so `Code/UI/X.razor` would land in
-`Sandbox.UI`, the engine's own UI namespace. razorgen refuses a file without one.
-
-**A stylesheet is invisible to every check here.** razorgen transpiles markup and never reads a
-`<style>` block or a `.scss`, so a broken one compiles clean and fails in the editor.
+The game has no Razor (`docs/painting.md`), so the project carries no Razor global usings.
+Everything under `build/` is the check's output.
 
 ## The whitelist
 

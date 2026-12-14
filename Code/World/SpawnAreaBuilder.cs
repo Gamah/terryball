@@ -201,7 +201,7 @@ public sealed class SpawnAreaBuilder : Component
 			new Vector3( 20f * cu, 46f * cu, 2f * cu ), topColor );
 
 		const float s2w = 0.05f;
-		// Shared with LaneBuilder's settee podiums via StationSign, whose markup is sized to them.
+		// Shared with LaneBuilder's settee podiums via StationSign, whose drawing is sized to them.
 		var panelPx = StationSign.PanelPixels;
 		var scale = (StationSign.WorldWidth * cu) / (panelPx.x * s2w);
 		var signH = panelPx.y * s2w * scale;

@@ -1846,7 +1846,7 @@ public sealed class GameDirector : Component
 	}
 
 	// --- Score view for the overlay -----------------------------------------------------
-	// Read-only snapshots the razor scoreboard renders; computed here so the panel stays a dumb
+	// Read-only snapshots the scoreboard panels draw; computed here so the panel stays a dumb
 	// view. One FrameView per frame (its ball marks + running total once scorable), one
 	// PlayerView per player.
 

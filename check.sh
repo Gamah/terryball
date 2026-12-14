@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # What can be checked without the editor.
-# Usage: ./check.sh [all|test|check|editor|whitelist|razor|engine|skafinity]
+# Usage: ./check.sh [all|test|check|editor|whitelist|engine|skafinity]
 #
 # Nothing here builds the game: the s&box editor owns that build. `check`
 # type-checks the same sources against the engine's own assemblies, which `engine` produces from a
@@ -24,17 +24,12 @@ engine() {
 
 have_engine() { [ -f "$SBOX_MANAGED/Sandbox.Engine.dll" ]; }
 
-# s&box's Razor dialect is laxer than the Razor SDK's, so the check compiles what the engine
-# generates rather than what the SDK would.
-razor() {
-  have_engine || { echo "no managed engine at $SBOX_MANAGED; run ./check.sh engine" >&2; exit 2; }
-  dotnet run --project scripts/razorgen/RazorGen.csproj -p:SboxManaged="$SBOX_MANAGED" -- \
-    Code build/check/razor
-}
-
 GAME_DLL=build/check/bin/Debug/net11.0/package.gamah.terryball.dll
 
-check() { razor; dotnet build Code/Terryball.Check.csproj -v q --nologo -p:SboxManaged="$SBOX_MANAGED"; }
+check() {
+  have_engine || { echo "no managed engine at $SBOX_MANAGED; run ./check.sh engine" >&2; exit 2; }
+  dotnet build Code/Terryball.Check.csproj -v q --nologo -p:SboxManaged="$SBOX_MANAGED"
+}
 
 # The editor assembly (Editor/), against the game assembly check builds.
 editor() {
@@ -61,8 +56,7 @@ case "${1:-all}" in
   check)      check ;;
   editor)     editor ;;
   whitelist)  whitelist ;;
-  razor)      razor ;;
   engine)     engine ;;
   skafinity)  shift; skafinity "$@" ;;
-  *)          echo "usage: $0 [all|test|check|editor|whitelist|razor|engine|skafinity]" >&2; exit 2 ;;
+  *)          echo "usage: $0 [all|test|check|editor|whitelist|engine|skafinity]" >&2; exit 2 ;;
 esac

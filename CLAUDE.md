@@ -68,6 +68,7 @@ fact.
 | `docs/ball.md` | Ball scale and physics (drive, oil and hook), Terry inside the ball, the crane, the aimed throw, `BallCamera`, ball designs. |
 | `docs/alley.md` | The procedural build: scene roots, unit scales, lane layout, build timing, model and material assignment rules, regenerating textures. |
 | `docs/rendering.md` | Engine shadow facts, the coloured ball shadow (`ShadowBall`, `BallShadowTintPP`, the shader), sky brightness. |
+| `docs/painting.md` | How a panel is painted: the layer in `Code/UI/Paint/`, layout and device pixels, measuring and drawing text, rebuilds. |
 | `docs/ui.md` | The local HUD, podiums and what each opens, station signs, `WorldPrefs`, `WorldTheme`, hints, chat. |
 | `docs/audio.md` | Ball and pin audio, the reverb bus, the announcer and regenerating its clips, skafinity music and its sync, voice. |
 | `docs/checking.md` | What `./check.sh` can prove without the editor, and what only running the game answers. |
@@ -92,7 +93,7 @@ are `docs/game.md`.
 |---|---|
 | Engine | s&box (Source 2) |
 | Language | C# |
-| UI | s&box Razor panels, screen-space and `WorldPanel`; skafinity's board is painted |
+| UI | `Panel`s laid out in C# and drawn with `Painter`, screen-space and `WorldPanel` (`docs/painting.md`); no Razor |
 | Networking | s&box peer networking; up to 16 players (`terryball.sbproj`) |
 | Storage | `FileSystem.Data` (persistent local JSON) and cookies |
 | Music | skafinity, vendored as source in `Code/Skafinity/` and compiled with the game; its house mix is `Assets/skafinity.config.json` |
@@ -114,7 +115,6 @@ check.sh                        # test / type-check / editor / whitelist / engin
 scripts/
   gen_textures.py               # every surface texture, from seeded noise (docs/alley.md)
   announcer/                    # reslice.py, process_fx.py: the announcer clips (docs/audio.md)
-  razorgen/                     # .razor → C# with the engine's own Razor
   whitelist/                    # the engine's access walker over the compiled sources
   skafinity/                    # UPSTREAM pin and sync.sh for the vendored music
 Tests/                          # dotnet test over Code/Game/Scoring.cs (engine-free)
@@ -129,7 +129,8 @@ Code/
   Ball/                         # BallController, BallCamera, ThrowAimer, designs, the tinted shadow
   Player/                       # TerryAvatar, TerryController, voice and its prefs
   World/                        # the procedural builders, BuildScheduler, the walk-up stations
-  UI/                           # the Razor panels, LocalHud, MusicScreen, WorldPrefs, WorldTheme
+  UI/                           # the painted panels, LocalHud, MusicScreen, WorldPrefs, WorldTheme
+    Paint/                      # the painted-panel layer every panel is built from (docs/painting.md)
   Audio/                        # ball, pin and announcer audio, the reverb bus
   Skafinity/                    # vendored music engine and board (docs/audio.md)
 Editor/                         # editor-only assembly, never shipped
@@ -142,9 +143,6 @@ Assets/
   skafinity.config.json
 ProjectSettings/                # Input, Collision, Networking, Physics, Platform
 ```
-
-Every `.razor` declares `@namespace Terryball`: the engine otherwise namespaces a component by its
-folder, which under `UI/` is the engine's own `Sandbox.UI` (`docs/checking.md`).
 
 ## Project setup
 

@@ -724,7 +724,7 @@ public sealed class LaneBuilder : Component
 
 		// A floating label sign above it. Billboarded (LookAtCamera) so it always reads from the settee.
 		const float s2w = 0.05f;                            // WorldPanel.ScreenToWorldScale (world units per px @ scale 1)
-		// Size and world width come from StationSign — its markup is laid out for exactly these (and the
+		// Size and world width come from StationSign — its drawing is sized to exactly these (and the
 		// concourse copies of these podiums build from the same pair). Don't inline them again here.
 		var panelPx = StationSign.PanelPixels;
 		var scale = (StationSign.WorldWidth * cu) / (panelPx.x * s2w);
@@ -777,7 +777,7 @@ public sealed class LaneBuilder : Component
 		MakeDecal( "BackstopBezel", new Vector3( frontX + bezelThk * 0.5f, 0f, centerZ ),
 			new Vector3( bezelThk, worldW + bezelPad * 2f, worldH + bezelPad * 2f ), MonitorBezelColor );
 
-		// The WorldPanel itself, facing -x (toward the bowler). A PinReadout razor rides it.
+		// The WorldPanel itself, facing -x (toward the bowler). A PinReadout rides it.
 		var screen = new GameObject( true, "BackstopReadoutScreen" ) { Parent = GameObject, Flags = GameObjectFlags.NotSaved };
 		screen.NetworkMode = NetworkMode.Never; // client-local UI — don't replicate an empty duplicate panel
 		screen.LocalPosition = new Vector3( frontX - 0.02f * D, 0f, centerZ );
@@ -890,7 +890,7 @@ public sealed class LaneBuilder : Component
 	}
 
 	/// <summary>Build one bezelled WorldPanel screen on support posts at the settee, facing the seats, and
-	/// return its GameObject so the caller can mount the razor panel it should display. Person-scale
+	/// return its GameObject so the caller can mount the panel it should display. Person-scale
 	/// (<paramref name="cu"/> = person-scale units-per-inch); the board is <paramref name="boardW"/> wide.
 	/// <paramref name="away"/> is the settee's away-from-lane direction (±1): the panel sits at the lane
 	/// edge facing the seats (+away), with its bezel/posts behind it on the lane side.</summary>

@@ -3,9 +3,6 @@
      engine/Sandbox.SolutionGenerator/Templates/Project.cs + ProjectInfo.cs). It produces no package
      and is never opened in the editor, which writes and owns terryball.csproj beside it.
 
-     Razor comes in pre-transpiled from scripts/razorgen, which calls the engine's own Razor: the
-     Razor SDK's parser rejects shapes s&box accepts. ./check.sh check runs it first.
-
      Needs the managed engine built from a public sbox-public checkout (./check.sh engine), which fills
      game/bin/managed. Point SboxManaged at it. -->
 <Project Sdk="Microsoft.NET.Sdk">
@@ -28,18 +25,14 @@
     <BaseOutputPath>$(MSBuildThisFileDirectory)../build/check/bin/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../build/check/obj/</BaseIntermediateOutputPath>
     <SboxManaged Condition="'$(SboxManaged)' == ''">$(MSBuildThisFileDirectory)../../sbox-public/game/bin/managed</SboxManaged>
-    <RazorOut Condition="'$(RazorOut)' == ''">$(MSBuildThisFileDirectory)../build/check</RazorOut>
   </PropertyGroup>
 
   <ItemGroup>
     <Using Include="Sandbox.Internal.GlobalGameNamespace" Static="true" />
-    <Using Include="Microsoft.AspNetCore.Components" />
-    <Using Include="Microsoft.AspNetCore.Components.Rendering" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="**/*.cs" />
-    <Compile Include="$(RazorOut)/razor/*.cs" LinkBase="Razor" />
   </ItemGroup>
 
   <ItemGroup>

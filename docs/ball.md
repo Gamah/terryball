@@ -128,7 +128,7 @@ otherwise the `PlayerController` owns the camera and `BallCamera.OnUpdate` leave
   512×256 equirectangular texture (the dev sphere's UV layout) that goes to the ball's own copy of
   `materials/glassball_poke.vmat` (`g_tColor`) and to `ShadowBall.ColorMap`, so shell and shadow match.
   Alpha is forced to 255 because the glass reads it as opacity.
-- Designer: `BallDesignerStation` podiums on each settee and on the concourse open `BallDesigner.razor`.
+- Designer: `BallDesignerStation` podiums on each settee and on the concourse open `BallDesigner`.
   Its preview (`BallPreviewPanel`) renders its own `SceneWorld` through `ScenePanel`, not a
   `CameraComponent`, so it cannot take over the main view; it uses a copy of the same glass material
   and a copy of `main.scene`'s sun, skybox and envmap.

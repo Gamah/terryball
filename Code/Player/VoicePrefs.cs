@@ -56,6 +56,6 @@ public static class VoicePrefs
 		SaveMuted( set );
 	}
 
-	/// <summary>How many players are muted — used only for the panel's BuildHash.</summary>
+	/// <summary>How many players are muted — the B hint in <see cref="HudHints"/>.</summary>
 	public static int MutedCount => LoadMuted().Count;
 }

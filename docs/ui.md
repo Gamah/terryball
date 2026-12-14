@@ -48,10 +48,11 @@ keeps its own `SinceCopied` clock.
 
 ### Station signs
 
-`StationSign` is the WorldPanel label over each podium. Its markup is sized to
+`StationSign` is the WorldPanel label over each podium. Its drawing is sized to
 `StationSign.PanelPixels` and `WorldWidth`, which both builders read; one font size fits the
-longest label (SETTINGS) with `nowrap`, so a longer label clips. The border is the podium's
-identity colour, passed by the builder; an empty `Accent` (MORE) takes the world theme.
+longest label (SETTINGS), and a longer label draws wider than its card. The border is the podium's
+identity colour, passed by the builder as a `Color.Parse` string; an empty `Accent` (MORE) takes
+the world theme.
 
 ## World settings
 
@@ -65,8 +66,8 @@ writes it and bumps `Revision`. Nothing in it is networked.
 | `VoiceRangeRoaming` (300–5000u) | `terryball.world.voice_range` | `VoiceScreen` |
 
 `SkyBrightnessApplier` re-applies when `Revision` changes (its last-applied starts at -1, so it
-applies once on load); `WorldSettings` folds `Revision` into `BuildHash`, themed panels fold
-`WorldTheme.Hash`. `VoiceScreen` re-asserts the voice range every frame. `SkyBrightnessApplier` scales the authored
+applies once on load). Panels read the prefs as they draw, so nothing else listens for a change.
+`VoiceScreen` re-asserts the voice range every frame. `SkyBrightnessApplier` scales the authored
 Sun and skybox colours, captured once, by the setting. The sky floor is 0.2 because the Sun is the
 alley's only light.
 
@@ -74,8 +75,8 @@ alley's only light.
 
 `WorldTheme` derives the shared panel chrome (fills, borders, dividers, accent, cell) from one
 accent: `WorldPrefs.ThemeColor`, or amber `#f1c40f` on AUTO. The text ramp is neutral white-alpha.
-Panels bind these as inline `style=` values; a compiled `<style>` block cannot follow a runtime
-colour. Podium identity colours are not themed. Panels themed from it: `WorldSettings`,
+Painted panels read it per draw through `Look.Theme` (`docs/painting.md`), so a theme pick shows
+on the next frame. Podium identity colours are not themed. Panels themed from it: `WorldSettings`,
 `MorePanel`, `StationSign`, `LaneConsole`, `PinReadout`. The music board is themed separately (see
 [audio.md](audio.md#music)).
 
@@ -85,7 +86,7 @@ colour. Podium identity colours are not themed. Panels themed from it: `WorldSet
 no state and no pointer events. The Chat keycap reads the binding with `Input.GetButtonOrigin`;
 M/N/G/B/R are raw key checks in `MusicScreen`, `VoiceScreen` and `TerryAvatar`, so the hint text
 is spelled out and has to match them. It hides while the music board is open or the lane controls
-have the cursor. `VoicePanel`'s roster sits above it (`bottom: 100px`); the two offsets move
+have the cursor. `VoicePanel`'s roster sits above it (`VoicePanel.Bottom`); the two offsets move
 together.
 
 ## Chat

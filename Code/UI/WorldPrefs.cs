@@ -18,8 +18,7 @@ public static class WorldPrefs
 	private const string SkyKey = "terryball.world.sky_brightness";
 	private const string VoiceRangeKey = "terryball.world.voice_range";
 
-	/// <summary>Bumped by every setter here. <see cref="WorldSettings"/> folds it into its <c>BuildHash</c> and
-	/// <see cref="SkyBrightnessApplier"/> compares against it so it only does real work on a change. Starts
+	/// <summary>Bumped by every setter here. <see cref="SkyBrightnessApplier"/> compares against it so it only does real work on a change. Starts
 	/// at 0 and the applier's "last applied" starts at -1, so it applies once on load.</summary>
 	public static int Revision { get; private set; }
 
