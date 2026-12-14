@@ -1,5 +1,8 @@
 # Terryball
 
+> **Deprecated.** This repo is no longer maintained. The game continues as **Be the Ball: Bowling**
+> (`btb-bowling`), which will be published separately.
+
 An s&box bowling alley: Terry rides inside a glass ball down the lanes, and up to 16 players share
 the alley and take turns on each lane.
 
