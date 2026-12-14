@@ -35,8 +35,8 @@
 			<div style="position: absolute; bottom: 64px; left: 0px; right: 0px;
 			            flex-direction: row; justify-content: center;">
 				<div style="font-size: 22px; font-weight: 700; padding: 10px 24px; border-radius: 10px;
-				            background-color: @WorldTheme.Bg;
-				            border-width: 1px; border-color: @WorldTheme.Border;">
+				            background-color: @WorldTheme.Css( WorldTheme.Bg );
+				            border-width: 1px; border-color: @WorldTheme.Css( WorldTheme.Border );">
 					Press <span style="color: @WorldTheme.AccentCss; font-weight: 800;">E</span> — More
 				</div>
 			</div>
@@ -48,14 +48,14 @@
 			            flex-direction: column; align-items: center; justify-content: center;">
 				<div style="pointer-events: all; flex-direction: column; width: 620px;
 				            padding: 28px 32px; border-radius: 18px;
-				            background-color: @WorldTheme.BgSolid;
-				            border-width: 2px; border-color: @WorldTheme.Border;">
+				            background-color: @WorldTheme.Css( WorldTheme.BgSolid );
+				            border-width: 2px; border-color: @WorldTheme.Css( WorldTheme.Border );">
 
 					<div style="font-size: 28px; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px;
-					            color: @WorldTheme.Text;">
+					            color: @WorldTheme.Css( WorldTheme.Text );">
 						MORE
 					</div>
-					<div style="font-size: 15px; margin-bottom: 20px; color: @WorldTheme.TextFaint;">
+					<div style="font-size: 15px; margin-bottom: 20px; color: @WorldTheme.Css( WorldTheme.TextFaint );">
 						Copying is all a game can do — s&amp;box gives no way to open a browser from in here, so paste these somewhere yourself.
 					</div>
 
@@ -63,17 +63,17 @@
 					            color: @WorldTheme.AccentCss;">
 						DISCORD
 					</div>
-					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.TextDim;">
+					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.Css( WorldTheme.TextDim );">
 						The community for terryball and the rest of our games — bug reports, ideas, and whoever is playing tonight.
 					</div>
-					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.TextFaint;
+					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.Css( WorldTheme.TextFaint );
 					            white-space: normal; word-break: break-all;">
 						@DiscordButton.InviteUrl
 					</div>
 					<div style="font-size: 18px; font-weight: 700; padding: 12px 20px; border-radius: 10px;
 					            margin-bottom: 22px; justify-content: center; cursor: pointer;
-					            background-color: @WorldTheme.AccentBg; color: @WorldTheme.Text;
-					            border-width: 2px; border-color: @WorldTheme.Border;"
+					            background-color: @WorldTheme.Css( WorldTheme.AccentBg ); color: @WorldTheme.Css( WorldTheme.Text );
+					            border-width: 2px; border-color: @WorldTheme.Css( WorldTheme.Border );"
 					     onclick=@CopyDiscord>
 						@DiscordLabel
 					</div>
@@ -82,17 +82,17 @@
 					            color: @WorldTheme.AccentCss;">
 						OUR OTHER GAMES
 					</div>
-					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.TextDim;">
+					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.Css( WorldTheme.TextDim );">
 						Everything we have published on s&amp;box, on one page.
 					</div>
-					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.TextFaint;
+					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.Css( WorldTheme.TextFaint );
 					            white-space: normal; word-break: break-all;">
 						@GamesButton.GamesUrl
 					</div>
 					<div style="font-size: 18px; font-weight: 700; padding: 12px 20px; border-radius: 10px;
 					            margin-bottom: 22px; justify-content: center; cursor: pointer;
-					            background-color: @WorldTheme.AccentBg; color: @WorldTheme.Text;
-					            border-width: 2px; border-color: @WorldTheme.Border;"
+					            background-color: @WorldTheme.Css( WorldTheme.AccentBg ); color: @WorldTheme.Css( WorldTheme.Text );
+					            border-width: 2px; border-color: @WorldTheme.Css( WorldTheme.Border );"
 					     onclick=@CopyGames>
 						@GamesLabel
 					</div>
@@ -104,25 +104,25 @@
 					            color: @WorldTheme.AccentCss;">
 						MUSIC BY SKAFINITY
 					</div>
-					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.TextDim;">
+					<div style="font-size: 14px; margin-bottom: 8px; color: @WorldTheme.Css( WorldTheme.TextDim );">
 						The soundtrack is written as you play by Skafinity, an open-source s&amp;box library. Press N for its board, M to mute.
 					</div>
-					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.TextFaint;
+					<div style="font-size: 15px; margin-bottom: 10px; color: @WorldTheme.Css( WorldTheme.TextFaint );
 					            white-space: normal; word-break: break-all;">
 						@SkafinityButton.SkafinityUrl
 					</div>
 					<div style="font-size: 18px; font-weight: 700; padding: 12px 20px; border-radius: 10px;
 					            margin-bottom: 22px; justify-content: center; cursor: pointer;
-					            background-color: @WorldTheme.AccentBg; color: @WorldTheme.Text;
-					            border-width: 2px; border-color: @WorldTheme.Border;"
+					            background-color: @WorldTheme.Css( WorldTheme.AccentBg ); color: @WorldTheme.Css( WorldTheme.Text );
+					            border-width: 2px; border-color: @WorldTheme.Css( WorldTheme.Border );"
 					     onclick=@CopySkafinity>
 						@SkafinityLabel
 					</div>
 
 					<div style="font-size: 18px; font-weight: 700; padding: 10px 20px; border-radius: 10px;
 					            justify-content: center; cursor: pointer;
-					            background-color: @WorldTheme.Bg; color: @WorldTheme.TextDim;
-					            border-width: 1px; border-color: @WorldTheme.Border;"
+					            background-color: @WorldTheme.Css( WorldTheme.Bg ); color: @WorldTheme.Css( WorldTheme.TextDim );
+					            border-width: 1px; border-color: @WorldTheme.Css( WorldTheme.Border );"
 					     onclick=@Close>
 						CLOSE
 					</div>

@@ -3,7 +3,7 @@ using Sandbox;
 namespace Terryball;
 
 /// <summary>
-/// Runtime palette for terryball's in-world panels, derived from the one world-theme hue the player picks
+/// Runtime palette for terryball's panels, derived from the one world-theme hue the player picks
 /// at the SETTINGS podium (<see cref="WorldPrefs.ThemeColor"/>). The same idea as rotaliate-client's and
 /// gambit's <c>WallTheme</c>: everything keys off a single <see cref="Accent"/>, so changing the theme
 /// retints the whole world UI at once, and AUTO falls back to the canonical amber.
@@ -11,10 +11,8 @@ namespace Terryball;
 /// <para>The near-black fill gets a few percent of the accent lifted into it (see <see cref="Bg"/>), which
 /// is what makes a theme visible on the panel body and not just its trim.</para>
 ///
-/// <para>WHY A C# STATIC AND NOT A STYLESHEET: these panels bind the values as inline <c>style=</c>
-/// attributes, which re-render when the value changes. A compiled <c>&lt;style&gt;</c> block (or an .scss
-/// variable) is baked at build time and cannot take a runtime colour — that is the whole reason the theme
-/// lives here. Only static tokens (fonts, radii, sizes) belong in markup.</para>
+/// <para>Read per draw: every painted panel skins itself from <see cref="Look.Theme"/>, which reads
+/// these, so a theme change shows on the next frame.</para>
 ///
 /// <para>WHAT THIS DOES NOT OWN: the per-station identity colours. Those say "which podium is this" —
 /// they are wayfinding, not decoration, so
@@ -45,50 +43,41 @@ public static class WorldTheme
 	private static readonly Color BaseFill = new( 8f / 255f, 10f / 255f, 16f / 255f );
 
 	/// <summary>Panel fill — the house near-black, lifted a few percent toward the accent.</summary>
-	public static string Bg => Rgba( Mix( BaseFill, Accent, 0.06f ), 0.92f );
+	public static Color Bg => Mix( BaseFill, Accent, 0.06f ).WithAlpha( 0.92f );
 
 	/// <summary>Panel fill for a modal / focused board — the same hue, more opaque.</summary>
-	public static string BgSolid => Rgba( Mix( BaseFill, Accent, 0.06f ), 0.97f );
+	public static Color BgSolid => Mix( BaseFill, Accent, 0.06f ).WithAlpha( 0.97f );
 
 	/// <summary>Accent border around a panel.</summary>
-	public static string Border => Rgba( Accent, 0.5f );
+	public static Color Border => Accent.WithAlpha( 0.5f );
 
 	/// <summary>Hairline dividers between sections.</summary>
-	public static string Divider => Rgba( Accent, 0.22f );
-
-	/// <summary>The accent itself — headline rows, highlighted keys, active ticks.</summary>
-	public static string AccentCss => Rgb( Accent );
+	public static Color Divider => Accent.WithAlpha( 0.22f );
 
 	/// <summary>Accent wash behind an active toggle / selected cell.</summary>
-	public static string AccentBg => Rgba( Accent, 0.2f );
+	public static Color AccentBg => Accent.WithAlpha( 0.2f );
 
 	// The text ramp stays NEUTRAL white-alpha rather than accent-tinted. Terryball prints live numbers
 	// (scores, pin counts) on these panels and a tinted white costs legibility at a glance for nothing.
 	/// <summary>Primary text / titles.</summary>
-	public static string Text => "rgba(255,255,255,0.92)";
+	public static Color Text => new( 1f, 1f, 1f, 0.92f );
 	/// <summary>Body lines.</summary>
-	public static string TextDim => "rgba(255,255,255,0.62)";
+	public static Color TextDim => new( 1f, 1f, 1f, 0.62f );
 	/// <summary>Hints and muted labels.</summary>
-	public static string TextFaint => "rgba(255,255,255,0.38)";
+	public static Color TextFaint => new( 1f, 1f, 1f, 0.38f );
 
 	/// <summary>Unfilled cell / button fill.</summary>
-	public static string Cell => Rgba( Mix( BaseFill, Accent, 0.1f ), 0.85f );
+	public static Color Cell => Mix( BaseFill, Accent, 0.1f ).WithAlpha( 0.85f );
 
-	/// <summary>The accent as a plain <c>#rrggbb</c> — for anywhere a hex is wanted rather than a
-	/// <c>rgb()</c> string.</summary>
-	public static string AccentHex => $"#{To255( Accent.r ):x2}{To255( Accent.g ):x2}{To255( Accent.b ):x2}";
-
-	/// <summary>Changes whenever the theme changes — panels fold this into their <c>BuildHash</c> so a
-	/// theme switch re-renders them immediately instead of on their next unrelated state change.</summary>
-	public static int Hash => WorldPrefs.ThemeColor?.GetHashCode() ?? 0;
-
-	// Component-wise helpers (no reliance on Color operators), matching the sibling repos' WallTheme.
+	// Component-wise, so no Color operator is relied on; matches the sibling repos' WallTheme.
 	private static Color Mix( Color a, Color b, float t ) => new(
 		a.r + ( b.r - a.r ) * t,
 		a.g + ( b.g - a.g ) * t,
 		a.b + ( b.b - a.b ) * t );
 
-	private static string Rgb( Color c ) => $"rgb({To255( c.r )},{To255( c.g )},{To255( c.b )})";
-	private static string Rgba( Color c, float a ) => $"rgba({To255( c.r )},{To255( c.g )},{To255( c.b )},{a})";
+	// RAZOR-COMPAT: the CSS strings the remaining .razor panels bind; removed with the last of them.
+	public static int Hash => WorldPrefs.ThemeColor?.GetHashCode() ?? 0;
+	public static string AccentCss => Css( Accent );
+	public static string Css( Color c ) => $"rgba({To255( c.r )},{To255( c.g )},{To255( c.b )},{c.a})";
 	private static int To255( float v ) => (int)System.MathF.Round( System.Math.Clamp( v, 0f, 1f ) * 255f );
 }

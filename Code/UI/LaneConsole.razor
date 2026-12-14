@@ -16,7 +16,7 @@
 
 <root style="width: 1200px; height: 675px; flex-direction: column;
              font-family: Poppins, sans-serif; color: white;
-             background-color: @WorldTheme.BgSolid; border-radius: 18px;
+             background-color: @WorldTheme.Css( WorldTheme.BgSolid ); border-radius: 18px;
              border-width: 4px; border-color: rgba(90,150,220,0.55); padding: 22px 28px;">
 	@{
 		var director = Director;
@@ -68,7 +68,7 @@
 				var current = qi == director.CurrentPlayer;
 				<div style="flex-direction: row; align-items: center; margin-bottom: 6px; padding: 8px 16px;
 				            border-radius: 8px;
-				            background-color: @(current ? WorldTheme.AccentBg : "rgba(255,255,255,0.03)");">
+				            background-color: @(current ? WorldTheme.Css( WorldTheme.AccentBg ) : "rgba(255,255,255,0.03)");">
 					<div style="width: 46px; font-size: 22px; font-weight: 800;
 					            color: @(current ? WorldTheme.AccentCss : "rgba(255,255,255,0.45)");">@(qi + 1)</div>
 					<div style="flex-grow: 1; font-size: 24px; font-weight: 700;
