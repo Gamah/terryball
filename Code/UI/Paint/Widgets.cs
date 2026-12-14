@@ -100,11 +100,37 @@ public static class Widgets
 	public static PaintText Paragraph( string text, float size, Color colour, int weight = 400 ) =>
 		new() { Text = text, Size = size, Tint = colour, Weight = weight, Wrap = true };
 
+	/// <summary>A panel drawn by <paramref name="paint"/> each frame, for live content among
+	/// controls.</summary>
+	public static PaintPanel Drawn( PaintFn paint ) => new DrawnPanel { Fn = paint };
+
 	// ── Controls ──────────────────────────────────────────────────────────────
+
+	/// <summary>The row every podium screen ends with: CLOSE (E) on the right.</summary>
+	public static Panel CloseRow( Action close, Color fill, Color text, float size = 17f, float padX = 26f )
+	{
+		var row = Row();
+		row.AddChild( Spring() );
+		var button = Button( "CLOSE (E)", close, fill, size, padX );
+		button.TextColor = text;
+		row.AddChild( button );
+		return row;
+	}
 
 	/// <summary>A button sized to its label plus padding.</summary>
 	public static UiButton Button( string label, Action pressed, Color fill, float size = 18f, float padX = 28f, float padY = 12f, float radius = 9f ) =>
 		new UiButton { Label = label, Pressed = pressed, Fill = fill, FontSize = size, PadX = padX, PadY = padY, Radius = radius }.Sized();
+}
+
+/// <summary>Draws into <paramref name="panel"/> this frame.</summary>
+public delegate void PaintFn( PaintPanel panel, Painter painter, Rect bounds );
+
+/// <summary>A panel whose drawing is a callback.</summary>
+public sealed class DrawnPanel : PaintPanel
+{
+	public PaintFn Fn { get; init; }
+
+	protected override void Paint( Painter painter, Rect bounds ) => Fn?.Invoke( this, painter, bounds );
 }
 
 /// <summary>A modal card's fill and border. The children lay themselves out inside its padding.</summary>
@@ -145,6 +171,14 @@ public class UiButton : PaintButton
 	public float PadY { get; set; } = 12f;
 	public float Radius { get; set; } = 9f;
 
+	/// <summary>A colour chip drawn before the label, as a swatch picker shows its colour.</summary>
+	public Color? Chip { get; set; }
+	const float ChipSize = 18f;
+	const float ChipGap = 10f;
+
+	/// <summary>Label against the left padding rather than centred.</summary>
+	public bool AlignLeft { get; set; }
+
 	/// <summary>Size to the label. Off, the button keeps the width it was given and centres the
 	/// label in it.</summary>
 	public bool Hug { get; set; } = true;
@@ -166,9 +200,10 @@ public class UiButton : PaintButton
 	{
 		var text = Look.MeasureText( Text, FontSize, Weight );
 		var value = string.IsNullOrEmpty( Value ) ? Vector2.Zero : Look.MeasureText( Value, FontSize, Weight );
+		var chip = Chip.HasValue ? ChipSize + ChipGap : 0f;
 		if ( Hug )
-			Style.Width = text.x + value.x + PadX * 2f + 1f;
-		Style.Height = text.y + PadY * 2f + 1f;
+			Style.Width = chip + text.x + value.x + PadX * 2f + 1f;
+		Style.Height = MathF.Max( text.y, Chip.HasValue ? ChipSize : 0f ) + PadY * 2f + 1f;
 		return this;
 	}
 
@@ -191,14 +226,21 @@ public class UiButton : PaintButton
 		var valueStyle = Look.Style( FontSize, ValueColor, TextFlag.LeftCenter, Weight );
 		var valueSize = string.IsNullOrEmpty( Value ) ? Vector2.Zero : Measure( painter, Value, valueStyle );
 
-		var width = labelSize.x + valueSize.x;
-		var height = labelSize.y;
+		var chip = Chip.HasValue ? ChipSize + ChipGap : 0f;
+		var width = chip + labelSize.x + valueSize.x;
+		var height = MathF.Max( labelSize.y, Chip.HasValue ? ChipSize : 0f );
 		if ( Hug && MathF.Abs( width + PadX * 2f + 1f - bounds.Width ) > 0.5f )
 			Style.Width = width + PadX * 2f + 1f;
 		if ( MathF.Abs( height + PadY * 2f + 1f - bounds.Height ) > 0.5f )
 			Style.Height = height + PadY * 2f + 1f;
 
-		var x = bounds.Left + (bounds.Width - width) * 0.5f;
+		var x = AlignLeft ? bounds.Left + PadX : bounds.Left + (bounds.Width - width) * 0.5f;
+		if ( Chip is { } chipColour )
+		{
+			Look.Box( painter, new Rect( x, bounds.Center.y - ChipSize * 0.5f, ChipSize, ChipSize ), chipColour, 5f );
+			x += chip;
+		}
+
 		DrawText( painter, new Rect( x, bounds.Top, labelSize.x, bounds.Height ), label, style );
 		if ( valueSize.x > 0f )
 			DrawText( painter, new Rect( x + labelSize.x, bounds.Top, valueSize.x, bounds.Height ), Value, valueStyle );
@@ -225,6 +267,9 @@ public class PaintSlider : PaintPanel
 
 	/// <summary>Run with the new value whenever the drag moves it.</summary>
 	public Action<float> Changed { get; set; }
+
+	/// <summary>The filled part and the held thumb, read per draw; null takes the world theme.</summary>
+	public Func<Color> Accent { get; set; }
 
 	public PaintSlider()
 	{
@@ -266,11 +311,12 @@ public class PaintSlider : PaintPanel
 
 		var trackHeight = 6f;
 		var track = new Rect( bounds.Left, bounds.Center.y - trackHeight * 0.5f, bounds.Width, trackHeight );
+		var accent = Accent?.Invoke() ?? WorldTheme.Accent;
 		Look.Box( painter, track, Look.White( 0.12f ), trackHeight * 0.5f );
 		if ( fraction > 0f )
-			Look.Box( painter, new Rect( track.Left, track.Top, track.Width * fraction, track.Height ), WorldTheme.Accent.WithAlpha( 0.75f ), trackHeight * 0.5f );
+			Look.Box( painter, new Rect( track.Left, track.Top, track.Width * fraction, track.Height ), accent.WithAlpha( 0.75f ), trackHeight * 0.5f );
 
 		var thumb = new Vector2( bounds.Left + bounds.Width * fraction, bounds.Center.y );
-		Look.Dot( painter, thumb, bounds.Height * 0.4f, HasActive || HasHovered ? WorldTheme.Accent : Color.White );
+		Look.Dot( painter, thumb, bounds.Height * 0.4f, HasActive || HasHovered ? accent : Color.White );
 	}
 }
